@@ -5,7 +5,7 @@ A growing collection of BASH scripts for Linux system administration and mainten
 ## Repository Layout
 
 ```
-Linux-System-Bash-Scripts/
+Linux-System-Administrator-Bash-Scripts/
 ├── README.md
 ├── backupVM/
 │   ├── backupVM.bash
@@ -35,8 +35,8 @@ Linux-System-Bash-Scripts/
 # Step 1: Clone or download the repository
 
 ```
-git clone https://github.com/aabel3/Linux-System-Bash-Scripts.git
-cd Linux-System-Bash-Scripts
+git clone https://github.com/aabel3/Linux-System-Administrator-Bash-Scripts.git
+cd Linux-System-Administrator-Bash-Scripts
 ```
 
 # Step 2: Pick a script folder
