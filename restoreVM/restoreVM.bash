@@ -4,10 +4,10 @@
 #
 # USAGE: ./restoreVM.bash
 #
-# Author: *** Avraham (Avi) Abel ***
-# Date: *** August/8/2026 ***
+# Author: *** Avraham Abel  ***
+# Date: *** August/9/2026 ***
 
-echo "KVM/Libvert virtual machine restoration"
+echo "KVM/Libvirt virtual machine restoration"
 printf '#%.0s' {1..39}
 printf "\n"
 
@@ -40,18 +40,37 @@ progress_bar () {
 }
 
 # Function: restore_vm
-# Runs gunzip on one VM backup in the background and shows the progress bar
-# Then redefines the VM in libvirt using its saved "virsh dumpxml" backup
+# Mirrors the manual restore steps:
+#   1) List all VMs (before)
+#   2) Define the VM from its saved "virsh dumpxml" backup (if present)
+#   3) List all VMs (after) to confirm the definition took
+#   4) Restore the disk image with gunzip, showing a progress bar
 # $1 = vm name (without .qcow2.gz extension)
 restore_vm () {
  vm=$1
- echo "Restoring VM ${vm}"
+
+ echo "Listing VMs before restore:"
+ virsh list --all
+
+ if [ -f "${backup_path}${vm}.xml" ]
+ then
+  echo "Defining VM ${vm} from ${backup_path}${vm}.xml"
+  virsh define "${backup_path}${vm}.xml"
+
+  echo "Listing VMs after define:"
+  virsh list --all
+ else
+  echo "WARNING: No XML backup found for ${vm} (${backup_path}${vm}.xml missing)." >&2
+  echo "Skipping virsh define — this backup was made before XML backups were added." >&2
+  echo "The disk will still be restored below, but you must define ${vm} manually, e.g.:" >&2
+  echo "  virsh define /path/to/${vm}.xml" >&2
+ fi
+
+ echo "Restoring disk image for VM ${vm}"
  gunzip < "${backup_path}${vm}.qcow2.gz" > "${img_path}${vm}.qcow2" &
  gunzip_pid=$!
  progress_bar "$gunzip_pid" "${vm}"
  wait "$gunzip_pid"
-
- virsh define "${backup_path}${vm}.xml"
 
  echo "${vm} RESTORE DONE"
 }
@@ -61,7 +80,7 @@ mapfile -t available_backups < <(cd "${backup_path}" && ls *.qcow2.gz 2>/dev/nul
 
 if [ ${#available_backups[@]} -eq 0 ]
 then
- echo "No VM backups have been found in ${backup_path}" >&2
+ echo "No VM backups found in ${backup_path}" >&2
  exit 3
 fi
 
