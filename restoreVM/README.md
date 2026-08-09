@@ -107,4 +107,4 @@ Restored images are written to `img_path` as `<vm-name>.qcow2`.
 
 ## Author
 
-Avraham (Avi) Abel — August 8, 2026
+Avraham (Avi) Abel — August 9, 2026
