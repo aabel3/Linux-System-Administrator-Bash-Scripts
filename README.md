@@ -1,4 +1,4 @@
-# Linux-System-Bash-Scripts
+# Linux System Bash Scripts
 
 A growing collection of BASH scripts for Linux system administration and maintenance, written and maintained by Avraham (Avi) Abel. Each script lives in its own folder alongside a dedicated README explaining its purpose and usage.
 
@@ -16,6 +16,9 @@ Linux-System-Bash-Scripts/
 ├── pingtest/
 │   ├── pingtest.bash
 │   └── README.md
+├── restoreVM/
+│   ├── restoreVM.bash
+│   └── README.md
 └── systemHealth/
     ├── systemHealth.bash
     └── README.md
@@ -26,6 +29,7 @@ Linux-System-Bash-Scripts/
 + **backupVM** — Backs up KVM/Libvirt VM disk images by compressing each `.qcow2` file with `gzip`, with per-VM prompts and a live progress bar
 + **diskMonitor** — Monitors root partition disk space, renders an ASCII usage bar, and warns when usage crosses a configurable threshold
 + **pingtest** — Reads `/etc/hosts` and pings every host/VM entry found, reporting each as online or offline
++ **restoreVM** — Restores KVM/Libvirt VMs from backups created by `backupVM`, with per-VM prompts and a live progress bar
 + **systemHealth** — Generates a system health report (uptime, CPU load, memory, disk usage, top processes, logged-in users) and appends it to a log file
 
 # Step 1: Clone or download the repository
