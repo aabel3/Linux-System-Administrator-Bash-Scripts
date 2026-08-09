@@ -1,4 +1,4 @@
-# Linux System Bash Scripts
+# Linux System Administrator Bash Scripts
 
 A growing collection of BASH scripts for Linux system administration and maintenance, written and maintained by Avraham (Avi) Abel. Each script lives in its own folder alongside a dedicated README explaining its purpose and usage.
 
