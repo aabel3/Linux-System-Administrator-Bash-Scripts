@@ -1,76 +1,52 @@
-# diskMonitor.bash
+# 📊 diskMonitor.bash
 
-A simple Bash script that checks root partition (`/`) disk usage on Linux, renders it as an ASCII bar chart, and warns you if usage crosses a critical threshold.
+Shows how full the root partition is as an ASCII bar and warns when usage reaches a threshold.
 
 ## Features
 
-- **Live usage check** — pulls current root partition usage from `df` every time it runs, so results always reflect the current state of the system.
-- **ASCII bar chart** — renders a 40-character-wide progress bar so usage is easy to read at a glance.
-- **Configurable threshold** — compares usage against a threshold (default `85%`) that you can change in one place.
-- **Clear status output** — prints a ✅ healthy message when usage is below threshold, or a 🚨 warning when it's at or above it.
-- **Root privilege check** — exits with an error if not run as root/sudo.
+- Bar chart of `/` usage
+- Threshold as an optional argument (default 85%)
+- Exit code 1 when usage is at or above the threshold, 0 otherwise, so cron can log or react
+- Root check
 
 ## Requirements
 
-- Linux system with a standard root (`/`) partition
-- Bash
-- `df`, `awk`, `sed` (installed by default on most distros)
-- Root privileges (or `sudo`)
+- Linux with Bash, `df`, `awk`, `sed`
+- Root privileges (`sudo`)
 
 ## Installation
 
-This script lives in the `diskMonitor/` folder of the [Linux-System-Bash-Scripts](https://github.com/aabel3/Linux-System-Bash-Scripts) repository. Clone the repo and make the script executable:
-
 ```bash
-git clone https://github.com/aabel3/Linux-System-Bash-Scripts.git
-cd Linux-System-Bash-Scripts/diskMonitor
+git clone https://github.com/aabel3/Linux-System-Administrator-Bash-Scripts.git
+cd Linux-System-Administrator-Bash-Scripts/diskMonitor
 chmod +x diskMonitor.bash
 ```
 
-## Configuration
-
-The alert threshold is set as a variable near the top of the script — open `diskMonitor.bash` and edit it if you want a different alert level:
-
-```bash
-THRESHOLD=85
-```
-
-- `THRESHOLD` — the usage percentage (0–100) that triggers a warning. Default is `85`.
-
 ## Usage
 
-Run the script with root privileges:
-
 ```bash
-sudo ./diskMonitor.bash
+sudo ./diskMonitor.bash        # threshold 85%
+sudo ./diskMonitor.bash 90     # threshold 90%
 ```
 
-You will see a welcome banner, followed by the usage bar and a status message:
+Example output:
 
-```
+```text
 Linux Disk Space Monitor
 ########################
 
-Disk usage for aabel@laptop: 
-[###############################-------] 78%
+Disk usage for root@laptop: 
+[############----------------------------] 30%
 
-✅ CONGRADUATIONS: Your system healthy. Disk usage is at: 78%.
-```
-
-If usage is at or above the threshold, the status message switches to a warning instead:
-
-```
-🚨 WARNING: Root partition space is critically low!
-Current usage is at: 91% (Threshold: 85%).
+✅ CONGRATULATIONS: Your system is healthy. Disk usage is at: 30%.
 ```
 
 ## How It Works
 
-1. Checks that the script is being run as root; exits if not.
-2. Reads current root partition usage percentage using `df / ` piped through `awk` and `sed`.
-3. Draws a 40-character ASCII bar scaled to the usage percentage.
-4. Compares usage against `THRESHOLD` and prints either a warning or a healthy status message.
+1. `df /` plus `awk`/`sed` extract the usage percentage
+2. `draw_bar` prints a 40-character bar (`#` used, `-` free)
+3. Compares the usage with the threshold and exits 0 or 1
 
 ## Author
 
-Avraham (Avi) Abel — July 27, 2026
+Avraham (Avi) Abel
