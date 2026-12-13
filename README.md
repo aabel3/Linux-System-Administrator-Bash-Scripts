@@ -6,7 +6,7 @@
 
 A growing collection of Bash scripts that I write and use to administer my own Ubuntu ThinkPad: KVM/libvirt VM backups and restores, disk space alerts, host reachability checks and system health reports.
 
-**Last updated:** December 2026
+**Last updated:** December 13, 2026
 
 ---
 
