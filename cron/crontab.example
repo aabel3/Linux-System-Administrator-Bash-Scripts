@@ -1,0 +1,15 @@
+# Example crontab for the Ubuntu ThinkPad (edit with: sudo crontab -e)
+# Adjust /home/aabel/Scripts/ to wherever you cloned the repo.
+# m h dom mon dow  command
+
+# Update and upgrade packages every day at 3 AM
+0 3 * * *   apt update && apt -y upgrade
+
+# Check root disk usage at midnight and noon (exit status 1 when over the threshold)
+0 0,12 * * *   /home/aabel/Scripts/diskMonitor/diskMonitor.bash 85 >> /home/aabel/Scripts/logs/diskMonitor.log 2>&1
+
+# Back up every VM at 2 AM on Sundays (--all = no questions asked; shut the VMs down first)
+0 2 * * 0   /home/aabel/Scripts/backupVM/backupVM.bash --all >> /home/aabel/Scripts/logs/backupVM.log 2>&1
+
+# System health report every Friday at midnight
+0 0 * * 5   /home/aabel/Scripts/systemHealth/systemHealth.bash > /dev/null 2>&1
