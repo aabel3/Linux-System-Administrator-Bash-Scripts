@@ -1,4 +1,4 @@
-# 🐧 Linux System Administrator Bash Scripts
+# Linux System Administrator Bash Scripts
 
 ![Bash](https://img.shields.io/badge/Bash-5.x-4EAA25?logo=gnubash&logoColor=white)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04-E95420?logo=ubuntu&logoColor=white)
