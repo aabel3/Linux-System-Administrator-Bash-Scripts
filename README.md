@@ -1,67 +1,129 @@
-# Linux System Administrator Bash Scripts
+# 🐧 Linux System Administrator Bash Scripts
 
-A growing collection of BASH scripts for Linux system administration and maintenance, written and maintained by Avraham (Avi) Abel. Each script lives in its own folder alongside a dedicated README explaining its purpose and usage.
+![Bash](https://img.shields.io/badge/Bash-5.x-4EAA25?logo=gnubash&logoColor=white)
+![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04-E95420?logo=ubuntu&logoColor=white)
+![KVM](https://img.shields.io/badge/KVM-libvirt-informational)
 
-## Repository Layout
+A growing collection of Bash scripts that I write and use to administer my own Ubuntu ThinkPad: KVM/libvirt VM backups and restores, disk space alerts, host reachability checks and system health reports.
 
-```
+**Last updated:** December 2026
+
+---
+
+## 📚 Project Objectives
+
+- Automate the repetitive admin jobs on my laptop and its virtual machines
+- Keep every script simple, commented and readable
+- Make the scripts safe to run by hand or from cron
+- Keep adding new scripts as I write them
+
+---
+
+## 📂 Repository Layout
+
+```text
 Linux-System-Administrator-Bash-Scripts/
 ├── README.md
+├── .gitignore
+├── cron/
+│   └── crontab.example
 ├── backupVM/
 │   ├── backupVM.bash
+│   └── README.md
+├── restoreVM/
+│   ├── restoreVM.bash
 │   └── README.md
 ├── diskMonitor/
 │   ├── diskMonitor.bash
 │   └── README.md
-├── pingtest/
-│   ├── pingtest.bash
-│   └── README.md
-├── restoreVM/
-│   ├── restoreVM.bash
+├── pingTest/
+│   ├── pingTest.bash
 │   └── README.md
 └── systemHealth/
     ├── systemHealth.bash
     └── README.md
 ```
 
-## Scripts
+Every script lives in its own folder with exactly one script and one matching README.
 
-+ **backupVM** — Backs up KVM/Libvirt VM disk images by compressing each `.qcow2` file with `gzip`, with per-VM prompts and a live progress bar
-+ **diskMonitor** — Monitors root partition disk space, renders an ASCII usage bar, and warns when usage crosses a configurable threshold
-+ **pingtest** — Reads `/etc/hosts` and pings every host/VM entry found, reporting each as online or offline
-+ **restoreVM** — Restores KVM/Libvirt VMs from backups created by `backupVM`, with per-VM prompts and a live progress bar
-+ **systemHealth** — Generates a system health report (uptime, CPU load, memory, disk usage, top processes, logged-in users) and appends it to a log file
+---
 
-# Step 1: Clone or download the repository
+## 🧰 Scripts
 
-```
+| Script | What it does | Usage |
+|---|---|---|
+| [backupVM](backupVM/) | Compresses KVM/libvirt VM images (and saves their XML definitions) to a backup folder | `sudo ./backupVM.bash [--all]` |
+| [restoreVM](restoreVM/) | Restores VM images and definitions from those backups | `sudo ./restoreVM.bash` |
+| [diskMonitor](diskMonitor/) | Draws a usage bar for `/` and warns above a threshold | `sudo ./diskMonitor.bash [threshold]` |
+| [pingTest](pingTest/) | Pings every IPv4 host in `/etc/hosts` | `sudo ./pingTest.bash [hosts-file]` |
+| [systemHealth](systemHealth/) | Prints and logs uptime, load, memory, disk, top processes and logged-in users | `sudo ./systemHealth.bash` |
+
+---
+
+## ⚙️ Setup
+
+```bash
 git clone https://github.com/aabel3/Linux-System-Administrator-Bash-Scripts.git
 cd Linux-System-Administrator-Bash-Scripts
+chmod +x */*.bash
 ```
 
-# Step 2: Pick a script folder
+Run any script with `sudo`, for example:
 
-+ Each folder is self-contained: the script and its README live together
-+ Open the folder's README for setup steps, requirements, and usage specific to that script
-
-# Step 3: Make scripts executable
-
-```
-chmod +x <folder-name>/<script-name>.bash
+```bash
+sudo ./diskMonitor/diskMonitor.bash
 ```
 
-# Step 4: Run with sudo where required
+---
 
-+ Every script currently in this repo requires root/sudo privileges
-+ Run as: `sudo ./<script-name>.bash`
+## 🧰 Requirements
 
-## Conventions
+- Ubuntu (or another Debian-based Linux) with Bash
+- Root privileges (`sudo`)
+- `qemu-kvm` and `libvirt-clients` (for `virsh`) for the VM scripts
+- `iputils-ping` for pingTest
+- Standard tools: `gzip`, `df`, `awk`, `free`, `ps`, `who`
 
-+ Every script includes a header comment block with purpose, usage, author, and date
-+ Every script prints a welcome splash screen on startup
-+ Scripts that require elevated privileges check for root and exit with an error (`>&2`) if not run as root/sudo
-+ Each script folder contains exactly one script and one matching README
+---
 
-## Author
+## 🖥️ Configuration
 
-Avraham (Avi) Abel
+The paths used by the scripts are set in variables near the top of each script and can be overridden without editing the file:
+
+| Variable | Used by | Default |
+|---|---|---|
+| `IMG_PATH` | backupVM, restoreVM | `/var/lib/libvirt/images/` |
+| `BACKUP_PATH` | backupVM, restoreVM | `/home/aabel/VirtualMachine-Backups/` |
+| `REPORT_FILE` | systemHealth | `/home/aabel/Scripts/logs/systemReports` |
+
+Example: `sudo IMG_PATH=/data/images/ BACKUP_PATH=/mnt/backup/ ./backupVM/backupVM.bash --all`
+
+---
+
+## ⏰ Scheduling with Cron
+
+[`cron/crontab.example`](cron/crontab.example) shows the schedule I use: daily apt upgrade at 3 AM, disk check at midnight and noon, VM backup at 2 AM on Sundays and a system health report every Friday at midnight. Copy the lines you want into `sudo crontab -e`.
+
+---
+
+## 🔍 Conventions
+
+- Header comment block with purpose, usage, author and date
+- Welcome splash banner
+- Root check that prints errors to stderr (`>&2`) and exits with a non-zero code
+- A comment above each section or command
+- Exit status 0 means success, non-zero means a problem, so cron and other scripts can react
+
+---
+
+## 🔐 Security Notes
+
+- Scripts must run as root, so read a script before you run it
+- VM images and backups are ignored by `.gitignore` and must never be committed
+- Do not run backupVM or restoreVM against a running VM; both scripts skip running VMs
+
+---
+
+## 👤 Author
+
+Avraham (Avi) Abel — [GitHub](https://github.com/aabel3)
