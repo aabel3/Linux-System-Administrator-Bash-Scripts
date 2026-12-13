@@ -1,8 +1,8 @@
 #!/bin/bash
 # systemHealth.bash
-# Purpose: Generate a quick system health report (uptime, CPU load, memory,disk usage, and top resource-consuming processes) and log it to a report file in the home directory
+# Purpose: Generate a quick system health report (uptime, CPU load, memory, disk usage, and top resource-consuming processes) and log it to a report file
 #
-# Usage: ./systemHealth.bash
+# Usage: sudo ./systemHealth.bash
 #
 # Author: Avraham (Avi) Abel
 # Date: July/30/2026
@@ -13,8 +13,7 @@ printf '#%.0s' {1..35}
 printf "\n"
 
 # Checking user if they are in sudo/root or not
-user=$(whoami)
-if [ "$user" != "root" ] # only runs if using sudo or root
+if [ "$EUID" -ne 0 ] # only runs if using sudo or root
 then
  echo "Error! You must run this script with root privileges. Please use sudo!" >&2
  exit 1
@@ -24,8 +23,11 @@ fi
 BOLD='\033[1m'
 RESET='\033[0m'
 
-# Set path for the report log file
-report_file="/home/aabel/bash-scripts/logs/systemReports"
+# Set path for the report log file (can be overridden: REPORT_FILE=... sudo -E ./systemHealth.bash)
+report_file="${REPORT_FILE:-/home/aabel/Scripts/logs/systemReports}"
+
+# Make sure the log folder exists
+mkdir -p "$(dirname "$report_file")"
 
 # Function: print_section
 # Prints a bolded subsection label
